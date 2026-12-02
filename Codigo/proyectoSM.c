@@ -1,0 +1,357 @@
+//Programa de SM. IMPORT//
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define MAX_CHOMPAS 100
+#define MAX_VENTAS 200
+
+typedef struct {
+    int codigo;
+    char modelo[50];
+    char talla[10];
+    char color[20];
+    float precio;
+    int stock;
+} Chompa;
+
+typedef struct {
+    int codigoChompa;
+    char modelo[50];
+    int cantidad;
+    float totalPagado;
+} Venta;
+
+Chompa inventario[MAX_CHOMPAS];
+int totalChompas = 0;
+
+Venta historialVentas[MAX_VENTAS];
+int totalVentas = 0;
+
+void menuInventario(); // funcion inventario
+void registrarChompa(); //funcion registro de chompas
+void listaChompas();    //funcion lista de chompas
+void buscarChompa();   //funcion  busca chompas
+
+
+void menuVentas();     // funcion ventas
+void registrarVenta();
+
+
+
+void menuClientes();   // funcion clientes
+void menuReportes();   //funcion reporte
+
+
+
+//apartado de inventario
+void menuInventario() {
+    int opinv;
+    system("cls"); //sistema para borrar pantalla
+
+    do {
+        printf("\n--- MODULO DE INVENTARIO ---\n");
+        printf("1. Registrar nueva chompa\n");
+        printf("2. Lista de inventario\n");
+        printf("3. Buscar Chompa\n");
+        printf("4. Volver al menu principal\n");
+        printf("\n"); //salto de linea
+        printf("Seleccione una opcion: ");
+        printf("\n"); //salto de linea
+        scanf("%d", &opinv);
+
+        switch(opinv) {
+            case 1:
+                registrarChompa();
+                break;
+            case 2:
+                 listaChompas();
+                break;
+            case 3:
+                 buscarChompa();
+                break;
+            case 4:
+                printf("\nVolviendo al menu principal\n");
+                break;
+
+            default:
+                printf("\n[ERROR] Opcion no valida.\n");
+        }
+
+        if(opinv != 4) {
+            printf("\nPresione Enter para continuar...");
+            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Espera a que presiones Enter
+            system("cls"); //sistema para borrar pantalla
+        }
+
+    } while(opinv != 4); // El bucle se repite hasta que elijan la opción 3
+}
+
+void registrarChompa() {
+    printf("\n--- registrarChompa ---\n");
+    if (totalChompas >= MAX_CHOMPAS) {
+        printf("\n[ERROR] El inventario esta lleno. No se pueden agregar mas chompas.\n");
+        return;
+    }
+    system("cls"); //sistema para borrar pantalla
+    printf("\n--- REGISTRAR NUEVA CHOMPA ---\n");
+
+    printf("Ingrese el codigo de la chompa (numero): ");  // Código de la chompa
+    scanf("%d", &inventario[totalChompas].codigo);
+
+    getchar();
+
+    printf("Ingrese el modelo : ");// Modelo de la chompa (cuero, rompevientos, etc)
+    fgets(inventario[totalChompas].modelo, 50, stdin); // lee el dato ingresado total con espacios incluidos
+
+    inventario[totalChompas].modelo[strcspn(inventario[totalChompas].modelo, "\n")] = 0;
+
+    printf("Ingrese la talla : ");   // s: smol  m: medium l: large
+    scanf("%s", inventario[totalChompas].talla);
+
+    printf("Ingrese el color: ");
+    scanf("%s", inventario[totalChompas].color);
+
+    printf("Ingrese el precio unitario: ");
+    scanf("%f", &inventario[totalChompas].precio);
+
+    printf("Ingrese el stock inicial: ");
+    scanf("%d", &inventario[totalChompas].stock);
+
+    totalChompas++; //Contador de chompas
+
+    printf("\n Chompa registrada con exito\n");
+}
+
+void listaChompas() {
+    printf("\n--- LISTA DE INVENTARIO ---\n");
+
+    if (totalChompas == 0) {
+        printf("El inventario esta vacio. Registre una chompa primero.\n");
+        return;
+    }
+
+    printf("%-10s %-25s %-10s %-15s %-10s %-10s\n", "CODIGO", "MODELO", "TALLA", "COLOR", "PRECIO", "STOCK"); //encabezados de la tabla
+    printf("--------------------------------------------------------------------------------\n");
+
+    for (int i = 0; i < totalChompas; i++) {    // Recorremos el arreglo e imprimimos cada chompa
+        printf("%-10d %-25s %-10s %-15s %-10.2f %-10d\n",
+               inventario[i].codigo,
+               inventario[i].modelo,
+               inventario[i].talla,
+               inventario[i].color,
+               inventario[i].precio,
+               inventario[i].stock);
+    }
+    printf("--------------------------------------------------------------------------------\n");
+    printf("Total de modelos registrados: %d\n", totalChompas);
+}
+
+void buscarChompa() {
+    int codigoBuscar;
+    int encontrada = 0; // Bandera para saber si la encontramos
+
+    system("cls"); //sistema para borrar pantalla
+    printf("\n--- BUSCAR CHOMPA ---\n");
+
+    if (totalChompas == 0) {
+        printf("El inventario esta vacio.\n");
+        return;
+    }
+
+    printf("Ingrese el codigo de la chompa a buscar: ");
+    scanf("%d", &codigoBuscar);
+
+    for (int i = 0; i < totalChompas; i++) {  // Recorremos el arreglo buscando el código
+        if (inventario[i].codigo == codigoBuscar) {
+            printf("\n--Chompa encontrad--\n");
+            printf("Codigo: %d\n", inventario[i].codigo);
+            printf("Modelo: %s\n", inventario[i].modelo);
+            printf("Talla: %s\n", inventario[i].talla);
+            printf("Color: %s\n", inventario[i].color);
+            printf("Precio: %.2f\n", inventario[i].precio);
+            printf("Stock disponible: %d\n", inventario[i].stock);
+            encontrada = 1;  // Marcamos que sí la encontramos
+            break; // Rompemos el ciclo porque ya la encontramos
+        }
+    }
+
+    if (encontrada == 0) {
+        printf("\n[AVISO] No se encontro ninguna chompa con el codigo %d.\n", codigoBuscar);
+    }
+}
+
+
+// apartado de ventas
+void menuVentas() {
+    getchar();
+    getchar();
+    system("cls"); //sistema para borrar pantalla
+
+     int opVentas;
+
+    do {
+        printf("\n--- MODULO DE VENTAS ---\n");
+        printf("1. Registrar nueva venta\n");
+        printf("2. Volver al menu principal\n");
+        printf("\n"); //salto de linea
+        printf("Seleccione una opcion: ");
+        printf("\n"); //salto de linea
+        scanf("%d", &opVentas);
+
+        switch(opVentas) {
+            case 1:
+                registrarVenta();
+                break;
+            case 2:
+                printf("\nVolviendo al menu principal...\n");
+                break;
+            default:
+                printf("\n[ERROR] Opcion no valida.\n");
+        }
+
+        if(opVentas != 2) {
+            printf("\nPresione Enter para continuar...");
+            getchar(); getchar();
+        }
+    } while(opVentas != 2);
+}
+
+void registrarVenta() {
+    int codigoBuscar;
+    int cantidad;
+    int encontrada = -1; // Guardaremos la posición de la chompa
+    system("cls"); //sistema para borrar pantalla
+
+    printf("\n--- REGISTRAR NUEVA VENTA ---\n");
+
+    if (totalChompas == 0) {
+        printf("[ERROR] No hay chompas en el inventario. Registre productos primero.\n");
+        return;
+    }
+
+    printf("Ingrese el codigo de la chompa a vender: ");
+    scanf("%d", &codigoBuscar);
+
+    for (int i = 0; i < totalChompas; i++) {  // Buscamos la chompa en el inventario
+        if (inventario[i].codigo == codigoBuscar) {
+            encontrada = i; // Guardamos la posición en el arreglo
+            break;
+        }
+    }
+
+
+    if (encontrada == -1) { //Si no la encontramos, mensaaje de error
+        printf("\n[ERROR] No existe una chompa con el codigo %d.\n", codigoBuscar);
+        return;
+    }
+
+
+    printf("\nChompa seleccionada: %s (Talla %s)\n", inventario[encontrada].modelo, inventario[encontrada].talla);  //datos de la chompa encontrada
+    printf("Precio unitario: %.2f\n", inventario[encontrada].precio);
+    printf("Stock disponible: %d\n", inventario[encontrada].stock);
+
+    printf("\nIngrese la cantidad a vender: "); //Cantidad a vender
+    scanf("%d", &cantidad);
+
+    if (cantidad <= 0) {    // Validación de datos no vender cantidades negativas o cero
+        printf("\n[ERROR] La cantidad debe ser mayor a 0\n");
+        return;
+    }
+
+    if (cantidad > inventario[encontrada].stock) {  //Verificamos si hay stock suficiente
+        printf("\n[ERROR] Stock insuficiente. Solo hay %d unidades disponibles.\n", inventario[encontrada].stock);
+        return;
+    }
+
+    float totalPagar = cantidad * inventario[encontrada].precio; //Calculo del total
+
+    inventario[encontrada].stock -= cantidad;  //Descontamos el stock y guardamos la venta en el historial
+
+    historialVentas[totalVentas].codigoChompa = inventario[encontrada].codigo;
+    strcpy(historialVentas[totalVentas].modelo, inventario[encontrada].modelo);
+    historialVentas[totalVentas].cantidad = cantidad;
+    historialVentas[totalVentas].totalPagado = totalPagar;
+    totalVentas++;
+    printf("\n"); //salto de linea
+
+
+    // tabla resumen de la venta
+    printf("       VENTA REALIZADA CON EXITO\n");
+    printf("-----------------------------------------\n");
+    printf("Producto: %s\n", inventario[encontrada].modelo);
+    printf("Cantidad: %d\n", cantidad);
+    printf("Total a pagar: %.2f\n", totalPagar);
+    printf("Stock restante: %d\n", inventario[encontrada].stock);
+
+}
+
+
+
+//apartado clientes
+void menuClientes() {
+    printf("\n--- MODULO DE CLIENTES ---\n");
+}
+
+
+//apartado reporte
+void menuReportes() {
+    printf("\n--- MODULO DE REPORTES ---\n");
+}
+
+
+
+// apartado de funcion principal
+int main() { //funcion principal
+    int op;
+
+
+    do {
+
+        printf("    SISTEMA DE GESTION S.M. IMPORT\n");          //Menu de inicio
+        printf("----------------------------------------\n");
+        printf("1. Modulo de Inventario (Chompas)\n");
+        printf("2. Modulo de Clientes\n");
+        printf("3. Modulo de Ventas\n");
+        printf("4. Modulo de Reportes\n");
+        printf("5. Salir\n");
+        printf("\n"); //salto de linea
+        printf("Seleccione una opcion (1-5): ");
+        printf("\n"); //salto de linea
+
+        scanf("%d", &op);  // Leer la opción del usuario
+
+        switch(op) {      // Obsiones del programa
+            case 1:
+                menuInventario();
+                break;
+            case 2:
+                menuClientes();
+                break;
+            case 3:
+                menuVentas();
+                break;
+            case 4:
+                menuReportes();
+                break;
+            case 5:
+                printf("\nSaliendo del sistema...\n");
+                break;
+
+            default:
+                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //Validación de opción incorrecta
+        }
+
+
+        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
+            printf("\nPresione Enter para continuar...");
+            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Espera a que presiones Enter
+            system("cls"); //sistema para borrar pantalla
+
+        }
+
+    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
+
+    return 0;
+}
