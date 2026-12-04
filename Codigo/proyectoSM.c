@@ -79,12 +79,12 @@ void menuInventario() {
 
         if(opinv != 4) {
             printf("\nPresione Enter para continuar...");
-            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Consume el salto de lÃ­nea del scanf
             getchar(); // Espera a que presiones Enter
             system("cls"); //sistema para borrar pantalla
         }
 
-    } while(opinv != 4); // El bucle se repite hasta que elijan la opción 3
+    } while(opinv != 4); // El bucle se repite hasta que elijan la opciÃ³n 3
 }
 
 void registrarChompa() {
@@ -96,7 +96,7 @@ void registrarChompa() {
     system("cls"); //sistema para borrar pantalla
     printf("\n--- REGISTRAR NUEVA CHOMPA ---\n");
 
-    printf("Ingrese el codigo de la chompa (numero): ");  // Código de la chompa
+    printf("Ingrese el codigo de la chompa (numero): ");  // CÃ³digo de la chompa
     scanf("%d", &inventario[totalChompas].codigo);
 
     getchar();
@@ -162,7 +162,7 @@ void buscarChompa() {
     printf("Ingrese el codigo de la chompa a buscar: ");
     scanf("%d", &codigoBuscar);
 
-    for (int i = 0; i < totalChompas; i++) {  // Recorremos el arreglo buscando el código
+    for (int i = 0; i < totalChompas; i++) {  // Recorremos el arreglo buscando el cÃ³digo
         if (inventario[i].codigo == codigoBuscar) {
             printf("\n--Chompa encontrad--\n");
             printf("Codigo: %d\n", inventario[i].codigo);
@@ -171,7 +171,7 @@ void buscarChompa() {
             printf("Color: %s\n", inventario[i].color);
             printf("Precio: %.2f\n", inventario[i].precio);
             printf("Stock disponible: %d\n", inventario[i].stock);
-            encontrada = 1;  // Marcamos que sí la encontramos
+            encontrada = 1;  // Marcamos que sÃ­ la encontramos
             break; // Rompemos el ciclo porque ya la encontramos
         }
     }
@@ -184,11 +184,9 @@ void buscarChompa() {
 
 // apartado de ventas
 void menuVentas() {
-    getchar();
-    getchar();
-    system("cls"); //sistema para borrar pantalla
 
      int opVentas;
+    system("cls"); //sistema para borrar pantalla
 
     do {
         printf("\n--- MODULO DE VENTAS ---\n");
@@ -220,7 +218,7 @@ void menuVentas() {
 void registrarVenta() {
     int codigoBuscar;
     int cantidad;
-    int encontrada = -1; // Guardaremos la posición de la chompa
+    int encontrada = -1; // Guardaremos la posiciÃ³n de la chompa
     system("cls"); //sistema para borrar pantalla
 
     printf("\n--- REGISTRAR NUEVA VENTA ---\n");
@@ -235,7 +233,7 @@ void registrarVenta() {
 
     for (int i = 0; i < totalChompas; i++) {  // Buscamos la chompa en el inventario
         if (inventario[i].codigo == codigoBuscar) {
-            encontrada = i; // Guardamos la posición en el arreglo
+            encontrada = i; // Guardamos la posiciÃ³n en el arreglo
             break;
         }
     }
@@ -254,7 +252,7 @@ void registrarVenta() {
     printf("\nIngrese la cantidad a vender: "); //Cantidad a vender
     scanf("%d", &cantidad);
 
-    if (cantidad <= 0) {    // Validación de datos no vender cantidades negativas o cero
+    if (cantidad <= 0) {    // ValidaciÃ³n de datos no vender cantidades negativas o cero
         printf("\n[ERROR] La cantidad debe ser mayor a 0\n");
         return;
     }
@@ -319,7 +317,7 @@ int main() { //funcion principal
         printf("Seleccione una opcion (1-5): ");
         printf("\n"); //salto de linea
 
-        scanf("%d", &op);  // Leer la opción del usuario
+        scanf("%d", &op);  // Leer la opciÃ³n del usuario
 
         switch(op) {      // Obsiones del programa
             case 1:
@@ -339,19 +337,19 @@ int main() { //funcion principal
                 break;
 
             default:
-                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //Validación de opción incorrecta
+                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //ValidaciÃ³n de opciÃ³n incorrecta
         }
 
 
-        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
+        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menÃº
             printf("\nPresione Enter para continuar...");
-            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Consume el salto de lÃ­nea del scanf
             getchar(); // Espera a que presiones Enter
             system("cls"); //sistema para borrar pantalla
 
         }
 
-    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
+    } while(op != 5); // El bucle se repite hasta que elijan la opciÃ³n 5
 
     return 0;
 }
