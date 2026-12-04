@@ -309,10 +309,9 @@ int main() { //funcion principal
         printf("1. Modulo de Inventario (Chompas)\n");
         printf("2. Modulo de Clientes\n");
         printf("3. Modulo de Ventas\n");
-        printf("4. Modulo de Reportes\n");
-        printf("5. Salir\n");
+        printf("4. Salir\n");
         printf("\n"); //salto de linea
-        printf("Seleccione una opcion (1-5): ");
+        printf("Seleccione una opcion (1-4): ");
         printf("\n"); //salto de linea
 
         scanf("%d", &op);  // Leer la opción del usuario
