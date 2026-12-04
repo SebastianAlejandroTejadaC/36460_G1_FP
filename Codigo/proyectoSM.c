@@ -2,21 +2,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define MAX_CHOMPAS 100
-#define MAX_VENTAS 200
+#define MAX_CHOMPAS 10
+#define MAX_VENTAS 10
 
 typedef struct {
     int codigo;
-    char modelo[50];
+    char modelo[10];
     char talla[10];
-    char color[20];
+    char color[10];
     float precio;
     int stock;
 } Chompa;
 
 typedef struct {
     int codigoChompa;
-    char modelo[50];
+    char modelo[10];
     int cantidad;
     float totalPagado;
 } Venta;
@@ -39,8 +39,6 @@ void registrarVenta();
 
 
 void menuClientes();   // funcion clientes
-void menuReportes();   //funcion reporte
-
 
 
 //apartado de inventario
@@ -79,8 +77,8 @@ void menuInventario() {
 
         if(opinv != 4) {
             printf("\nPresione Enter para continuar...");
-            getchar(); // Consume el salto de línea del scanf
-            getchar(); // Espera a que presiones Enter
+            getchar(); 
+            getchar(); 
             system("cls"); //sistema para borrar pantalla
         }
 
@@ -210,7 +208,9 @@ void menuVentas() {
 
         if(opVentas != 2) {
             printf("\nPresione Enter para continuar...");
-            getchar(); getchar();
+            getchar(); 
+            getchar(); 
+            system("cls"); //sistema para borrar pantalla
         }
     } while(opVentas != 2);
 }
@@ -274,14 +274,17 @@ void registrarVenta() {
     printf("\n"); //salto de linea
 
 
-    // tabla resumen de la venta
+    // tabla de la venta
     printf("       VENTA REALIZADA CON EXITO\n");
     printf("-----------------------------------------\n");
     printf("Producto: %s\n", inventario[encontrada].modelo);
     printf("Cantidad: %d\n", cantidad);
     printf("Total a pagar: %.2f\n", totalPagar);
     printf("Stock restante: %d\n", inventario[encontrada].stock);
-
+    return;
+    getchar(); 
+    getchar(); 
+    system("cls"); //sistema para borrar pantalla
 }
 
 
@@ -291,11 +294,6 @@ void menuClientes() {
     printf("\n--- MODULO DE CLIENTES ---\n");
 }
 
-
-//apartado reporte
-void menuReportes() {
-    printf("\n--- MODULO DE REPORTES ---\n");
-}
 
 
 
@@ -329,19 +327,17 @@ int main() { //funcion principal
             case 3:
                 menuVentas();
                 break;
+            
             case 4:
-                menuReportes();
-                break;
-            case 5:
                 printf("\nSaliendo del sistema...\n");
                 break;
 
             default:
-                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //Validación de opción incorrecta
+                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 4.\n");   //Validación de opción incorrecta
         }
 
 
-        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
+        if(op != 4) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
             printf("\nPresione Enter para continuar...");
             getchar(); // Consume el salto de línea del scanf
             getchar(); // Espera a que presiones Enter
@@ -349,7 +345,7 @@ int main() { //funcion principal
 
         }
 
-    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
+    } while(op != 4); // El bucle se repite hasta que elijan la opción 5
 
     return 0;
 }
