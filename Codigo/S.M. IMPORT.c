@@ -67,55 +67,11 @@ void menuReportes();   //funcion reporte
 
 
 // ----------apartado de guardado t.x.t ----------
-void crearCarpeta(void) {
-    _mkdir(CARPETA);
-
+void crearCarpeta(void)
+{
+_mkdir(CARPETA);
 }
 
-void rutaArchivo(char *destino, size_t tam) {
-    snprintf(destino, tam, "%s/%s", CARPETA, ARCHIVO);
-}
-
-void guardarChompa(Chompa c) {
-    char ruta[256];
-    rutaArchivo(ruta, sizeof(ruta));
-
-    FILE *archivo = fopen(ruta, "a");
-    if (archivo == NULL) {
-        printf("[ERROR] No se pudo abrir el archivo: %s\n", ruta);
-        return;
-    }
-    fprintf(archivo, "INVENTARIO|%d|%s|%s|%s|%.2f|%d\n",
-            c.codigo, c.modelo, c.talla, c.color, c.precio, c.stock);
-    fclose(archivo);
-}
-
-void guardarVenta(Venta v) {
-    char ruta[256];
-    rutaArchivo(ruta, sizeof(ruta));
-
-    FILE *archivo = fopen(ruta, "a");
-    if (archivo == NULL) {
-        printf("[ERROR] No se pudo guardar la venta.\n");
-        return;
-    }
-    fprintf(archivo, "VENTA|%d|%s|%d|%.2f\n",
-            v.codigoChompa, v.modelo, v.cantidad, v.totalPagado);
-    fclose(archivo);
-}
-
-void guardarCliente(Cliente c) {
-    char ruta[256];
-    rutaArchivo(ruta, sizeof(ruta));
-
-    FILE *archivo = fopen(ruta, "a");
-    if (archivo == NULL) {
-        printf("[ERROR] No se pudo guardar el cliente.\n");
-        return;
-    }
-    fprintf(archivo, "CLIENTE|%s|%s|%s\n", c.cedula, c.nombre, c.telefono);
-    fclose(archivo);
-}
 
 //-------------------------------apartado de inventario-------------------------
 void menuInventario() {
@@ -154,17 +110,18 @@ void menuInventario() {
 
         if(opinv != 4) {
             printf("\nPresione Enter para continuar...");
-            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Consume el salto de lÃ­nea del scanf
             getchar(); // Espera a que presiones Enter
             system("cls"); //sistema para borrar pantalla
         }
 
-    } while(opinv != 4); // El bucle se repite hasta que elijan la opción 3
+    } while(opinv != 4); // El bucle se repite hasta que elijan la opciÃ³n 3
 }
 
 
 
 void registrarChompa() {
+    FILE *archivo;
     printf("\n--- registrarChompa ---\n");
     if (totalChompas >= MAX_CHOMPAS) {
         printf("\n[ERROR] El inventario esta lleno. No se pueden agregar mas chompas.\n");
@@ -173,7 +130,7 @@ void registrarChompa() {
     system("cls"); //sistema para borrar pantalla
     printf("\n--- REGISTRAR NUEVA CHOMPA ---\n");
 
-    printf("Ingrese el codigo de la chompa (numero): ");  // Código de la chompa
+    printf("Ingrese el codigo de la chompa (numero): ");  // CÃ³digo de la chompa
     scanf("%d", &inventario[totalChompas].codigo);
 
     getchar();
@@ -199,6 +156,23 @@ void registrarChompa() {
 
     printf("\n Chompa registrada con exito\n");
 
+    archivo = fopen(ARCHIVO, "a");
+    if (archivo == NULL)
+    {
+    printf("ERROR: No se pudo abrir el archivo.\n");
+    }
+
+   fprintf(archivo,
+   "%s|%s|%s|%s|%.2f|%s\n",
+   codigo,
+   modelo,
+   talla,
+   color,
+   precio,
+   stock,
+   fclose(archivo);
+   printf("Registro guardado correctamente.\n");
+   }
 }
 
 void listaChompas() {
@@ -240,7 +214,7 @@ void buscarChompa() {
     printf("Ingrese el codigo de la chompa a buscar: ");
     scanf("%d", &codigoBuscar);
 
-    for (int i = 0; i < totalChompas; i++) {  // Recorremos el arreglo buscando el código
+    for (int i = 0; i < totalChompas; i++) {  // Recorremos el arreglo buscando el cÃ³digo
         if (inventario[i].codigo == codigoBuscar) {
             printf("\n--Chompa encontrad--\n");
             printf("Codigo: %d\n", inventario[i].codigo);
@@ -249,7 +223,7 @@ void buscarChompa() {
             printf("Color: %s\n", inventario[i].color);
             printf("Precio: %.2f\n", inventario[i].precio);
             printf("Stock disponible: %d\n", inventario[i].stock);
-            encontrada = 1;  // Marcamos que sí la encontramos
+            encontrada = 1;  // Marcamos que sÃ­ la encontramos
             break; // Rompemos el ciclo porque ya la encontramos
         }
     }
@@ -300,7 +274,7 @@ void menuVentas() {
 void registrarVenta() {
     int codigoBuscar;
     int cantidad;
-    int encontrada = -1; // Guardaremos la posición de la chompa
+    int encontrada = -1; // Guardaremos la posiciÃ³n de la chompa
     system("cls"); //sistema para borrar pantalla
 
     printf("\n--- REGISTRAR NUEVA VENTA ---\n");
@@ -315,7 +289,7 @@ void registrarVenta() {
 
     for (int i = 0; i < totalChompas; i++) {  // Buscamos la chompa en el inventario
         if (inventario[i].codigo == codigoBuscar) {
-            encontrada = i; // Guardamos la posición en el arreglo
+            encontrada = i; // Guardamos la posiciÃ³n en el arreglo
             break;
         }
     }
@@ -334,7 +308,7 @@ void registrarVenta() {
     printf("\nIngrese la cantidad a vender: "); //Cantidad a vender
     scanf("%d", &cantidad);
 
-    if (cantidad <= 0) {    // Validación de datos no vender cantidades negativas o cero
+    if (cantidad <= 0) {    // ValidaciÃ³n de datos no vender cantidades negativas o cero
         printf("\n[ERROR] La cantidad debe ser mayor a 0\n");
         return;
     }
@@ -476,7 +450,7 @@ void buscarCliente() { //funcion buscar cliente
     for (int i = 0; i < totalClientes; i++) {
         // strcmp compara dos textos. Devuelve 0 si son iguales
         if (strcmp(listaClientes[i].cedula, cedulaBuscar) == 0) {
-            printf("\n¡Cliente encontrado!\n");
+            printf("\nÂ¡Cliente encontrado!\n");
             printf("Cedula: %s\n", listaClientes[i].cedula);
             printf("Nombre: %s\n", listaClientes[i].nombre);
             printf("Telefono: %s\n", listaClientes[i].telefono);
@@ -532,7 +506,7 @@ int main() { //funcion principal
         printf("Seleccione una opcion (1-5): ");
         printf("\n"); //salto de linea
 
-        scanf("%d", &op);  // Leer la opción del usuario
+        scanf("%d", &op);  // Leer la opciÃ³n del usuario
 
         switch(op) {      // Obsiones del programa
             case 1:
@@ -552,19 +526,19 @@ int main() { //funcion principal
                 break;
 
             default:
-                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //Validación de opción incorrecta
+                printf("\n[ERROR] Opcion no valida. Por favor, ingrese un numero del 1 al 5.\n");   //ValidaciÃ³n de opciÃ³n incorrecta
         }
 
 
-        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
+        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menÃº
             printf("\nPresione Enter para continuar...");
-            getchar(); // Consume el salto de línea del scanf
+            getchar(); // Consume el salto de lÃ­nea del scanf
             getchar(); // Espera a que presiones Enter
             system("cls"); //sistema para borrar pantalla
 
         }
 
-    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
+    } while(op != 5); // El bucle se repite hasta que elijan la opciÃ³n 5
 
     return 0;
 }
