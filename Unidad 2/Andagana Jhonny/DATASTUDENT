@@ -1,0 +1,497 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <direct.h>
+
+#define CARPETA "ESTUDIANTE_CRUD"
+#define ARCHIVO "ESTUDIANTE_CRUD/ESTUDIANTE CRUD.txt"
+#define MAX_ESTUDIANTES 100
+
+typedef struct
+{
+    char id[10];
+    char apellidos[50];
+    char nombres[50];
+    char correo[80];
+    float notaP1;
+    float notaP2;
+    float notaP3;
+    float promedio;
+    char estado[15];
+} Estudiante;
+
+void crearCarpeta(void);
+void limpiarBuffer(void);
+int validarID(char id[]);
+int validarCorreo(char correo[]);
+float ingresarNota(char mensaje[]);
+void calcularPromedio(Estudiante *e);
+void pedirID(char id[]);
+void pedirCorreo(char correo[]);
+void mostrarMenu(void);
+void mostrarEstudiante(Estudiante *e);
+int cargarEstudiantes(Estudiante lista[], int max);
+void guardarEstudiantes(Estudiante lista[], int total);
+int buscarPorID(Estudiante lista[], int total, char id[]);
+void registrarEstudiante(void);
+void modificarEstudiante(void);
+void eliminarEstudiante(void);
+
+int main(void)
+{
+    int opcion;
+
+    crearCarpeta();
+
+    do
+    {
+        mostrarMenu();
+        scanf("%d", &opcion);
+        limpiarBuffer();
+
+        switch (opcion)
+        {
+            case 1:
+                registrarEstudiante();
+                break;
+            case 2:
+                modificarEstudiante();
+                break;
+            case 3:
+                eliminarEstudiante();
+                break;
+            case 4:
+                printf("\nFin del programa.\n");
+                break;
+            default:
+                printf("\n[ERROR] Opcion no valida. Ingrese un numero del 1 al 4.\n");
+        }
+
+    } while (opcion != 4);
+
+    return 0;
+}
+
+void mostrarMenu(void)
+{
+    printf("\n========================================\n");
+    printf("            ESTUDIANTES ESPE\n");
+    printf("========================================\n");
+    printf("1. Registrar estudiante\n");
+    printf("2. Modificar estudiante\n");
+    printf("3. Eliminar estudiante\n");
+    printf("4. Salir\n");
+    printf("----------------------------------------\n");
+    printf("Seleccione una opcion (1-4): ");
+}
+
+void crearCarpeta(void)
+{
+    _mkdir(CARPETA);
+}
+
+void limpiarBuffer(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF)
+    {
+    }
+}
+
+int validarID(char id[])
+{
+    int i;
+
+    if (strlen(id) != 9)
+        return 0;
+
+    if (id[0] != 'L' && id[0] != 'l')
+        return 0;
+
+    for (i = 1; i < 9; i++)
+    {
+        if (!isdigit(id[i]))
+            return 0;
+    }
+
+    id[0] = 'L';
+    return 1;
+}
+
+int validarCorreo(char correo[])
+{
+    char dominio[] = "@espe.edu.ec";
+    int lc = strlen(correo);
+    int ld = strlen(dominio);
+
+    if (lc <= ld)
+        return 0;
+
+    return strcmp(correo + lc - ld, dominio) == 0;
+}
+
+float ingresarNota(char mensaje[])
+{
+    float nota;
+
+    do
+    {
+        printf("%s", mensaje);
+        scanf("%f", &nota);
+        limpiarBuffer();
+
+        if (nota < 0 || nota > 20)
+            printf("ERROR: La nota debe estar entre 0 y 20.\n");
+
+    } while (nota < 0 || nota > 20);
+
+    return nota;
+}
+
+void calcularPromedio(Estudiante *e)
+{
+    e->promedio = (e->notaP1 + e->notaP2 + e->notaP3) / 3.0;
+
+    if (e->promedio >= 14)
+        strcpy(e->estado, "APROBADO");
+    else
+        strcpy(e->estado, "NO APROBADO");
+}
+
+void pedirID(char id[])
+{
+    do
+    {
+        printf("Ingrese ID (Ej. L00007077): ");
+        scanf("%9s", id);
+        limpiarBuffer();
+
+        if (!validarID(id))
+            printf("ERROR: Formato de ID incorrecto.\n");
+
+    } while (!validarID(id));
+}
+
+void pedirCorreo(char correo[])
+{
+    do
+    {
+        printf("Ingrese correo institucional: ");
+        fgets(correo, 80, stdin);
+        correo[strcspn(correo, "\n")] = '\0';
+
+        if (!validarCorreo(correo))
+            printf("ERROR: El correo debe terminar en @espe.edu.ec\n");
+
+    } while (!validarCorreo(correo));
+}
+
+void mostrarEstudiante(Estudiante *e)
+{
+    printf("\n----------------------------------------\n");
+    printf("ID        : %s\n", e->id);
+    printf("Apellidos : %s\n", e->apellidos);
+    printf("Nombres   : %s\n", e->nombres);
+    printf("Correo    : %s\n", e->correo);
+    printf("Nota P1   : %.2f\n", e->notaP1);
+    printf("Nota P2   : %.2f\n", e->notaP2);
+    printf("Nota P3   : %.2f\n", e->notaP3);
+    printf("Promedio  : %.2f\n", e->promedio);
+    printf("Estado    : %s\n", e->estado);
+    printf("----------------------------------------\n");
+}
+
+int cargarEstudiantes(Estudiante lista[], int max)
+{
+    FILE *archivo;
+    int n = 0;
+    char linea[300];
+
+    archivo = fopen(ARCHIVO, "r");
+    if (archivo == NULL)
+        return 0;
+
+    while (n < max && fgets(linea, sizeof(linea), archivo) != NULL)
+    {
+        Estudiante e;
+        char *tok;
+
+        linea[strcspn(linea, "\n")] = '\0';
+
+        tok = strtok(linea, "|");
+        if (tok == NULL) continue;
+        strncpy(e.id, tok, sizeof(e.id) - 1);
+        e.id[sizeof(e.id) - 1] = '\0';
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        strncpy(e.apellidos, tok, sizeof(e.apellidos) - 1);
+        e.apellidos[sizeof(e.apellidos) - 1] = '\0';
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        strncpy(e.nombres, tok, sizeof(e.nombres) - 1);
+        e.nombres[sizeof(e.nombres) - 1] = '\0';
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        strncpy(e.correo, tok, sizeof(e.correo) - 1);
+        e.correo[sizeof(e.correo) - 1] = '\0';
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        e.notaP1 = (float)atof(tok);
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        e.notaP2 = (float)atof(tok);
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        e.notaP3 = (float)atof(tok);
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        e.promedio = (float)atof(tok);
+
+        tok = strtok(NULL, "|"); if (tok == NULL) continue;
+        strncpy(e.estado, tok, sizeof(e.estado) - 1);
+        e.estado[sizeof(e.estado) - 1] = '\0';
+
+        lista[n++] = e;
+    }
+
+    fclose(archivo);
+    return n;
+}
+
+void guardarEstudiantes(Estudiante lista[], int total)
+{
+    FILE *archivo;
+    int i;
+
+    archivo = fopen(ARCHIVO, "w");
+
+    if (archivo == NULL)
+    {
+        printf("ERROR: No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    for (i = 0; i < total; i++)
+    {
+        fprintf(archivo,
+                "%s|%s|%s|%s|%.2f|%.2f|%.2f|%.2f|%s\n",
+                lista[i].id,
+                lista[i].apellidos,
+                lista[i].nombres,
+                lista[i].correo,
+                lista[i].notaP1,
+                lista[i].notaP2,
+                lista[i].notaP3,
+                lista[i].promedio,
+                lista[i].estado);
+    }
+
+    fclose(archivo);
+}
+
+int buscarPorID(Estudiante lista[], int total, char id[])
+{
+    int i;
+
+    for (i = 0; i < total; i++)
+    {
+        if (strcmp(lista[i].id, id) == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+void registrarEstudiante(void)
+{
+    FILE *archivo;
+    Estudiante e;
+    Estudiante lista[MAX_ESTUDIANTES];
+    int total;
+
+    total = cargarEstudiantes(lista, MAX_ESTUDIANTES);
+
+    if (total >= MAX_ESTUDIANTES)
+    {
+        printf("ERROR: Se alcanzo el maximo de %d estudiantes.\n", MAX_ESTUDIANTES);
+        return;
+    }
+
+    printf("\n--- REGISTRO DE ESTUDIANTE ---\n");
+
+    do
+    {
+        pedirID(e.id);
+
+        if (buscarPorID(lista, total, e.id) != -1)
+            printf("ERROR: Ya existe un estudiante con ese ID.\n");
+
+    } while (buscarPorID(lista, total, e.id) != -1);
+
+    printf("Ingrese apellidos: ");
+    fgets(e.apellidos, sizeof(e.apellidos), stdin);
+    e.apellidos[strcspn(e.apellidos, "\n")] = '\0';
+
+    printf("Ingrese nombres: ");
+    fgets(e.nombres, sizeof(e.nombres), stdin);
+    e.nombres[strcspn(e.nombres, "\n")] = '\0';
+
+    pedirCorreo(e.correo);
+
+    e.notaP1 = ingresarNota("Ingrese Nota P1: ");
+    e.notaP2 = ingresarNota("Ingrese Nota P2: ");
+    e.notaP3 = ingresarNota("Ingrese Nota P3: ");
+
+    calcularPromedio(&e);
+
+    printf("\nPromedio: %.2f\n", e.promedio);
+    printf("Estado  : %s\n", e.estado);
+
+    archivo = fopen(ARCHIVO, "a");
+
+    if (archivo == NULL)
+    {
+        printf("ERROR: No se pudo abrir el archivo.\n");
+        return;
+    }
+
+    fprintf(archivo,
+            "%s|%s|%s|%s|%.2f|%.2f|%.2f|%.2f|%s\n",
+            e.id,
+            e.apellidos,
+            e.nombres,
+            e.correo,
+            e.notaP1,
+            e.notaP2,
+            e.notaP3,
+            e.promedio,
+            e.estado);
+
+    fclose(archivo);
+
+    printf("Registro guardado correctamente.\n");
+}
+
+void modificarEstudiante(void)
+{
+    Estudiante lista[MAX_ESTUDIANTES];
+    int total;
+    int pos;
+    int opcion;
+    char id[10];
+
+    printf("\n--- MODIFICAR ESTUDIANTE ---\n");
+
+    total = cargarEstudiantes(lista, MAX_ESTUDIANTES);
+
+    if (total == 0)
+    {
+        printf("No hay estudiantes registrados aun.\n");
+        return;
+    }
+
+    pedirID(id);
+    pos = buscarPorID(lista, total, id);
+
+    if (pos == -1)
+    {
+        printf("ERROR: No existe un estudiante con ese ID.\n");
+        return;
+    }
+
+    do
+    {
+        mostrarEstudiante(&lista[pos]);
+
+        printf("Que desea modificar?\n");
+        printf("1. Apellidos\n");
+        printf("2. Nombres\n");
+        printf("3. Correo\n");
+        printf("4. Notas (P1, P2 y P3)\n");
+        printf("0. Guardar cambios y volver\n");
+        printf("Seleccione una opcion: ");
+        scanf("%d", &opcion);
+        limpiarBuffer();
+
+        switch (opcion)
+        {
+            case 1:
+                printf("Nuevos apellidos: ");
+                fgets(lista[pos].apellidos, sizeof(lista[pos].apellidos), stdin);
+                lista[pos].apellidos[strcspn(lista[pos].apellidos, "\n")] = '\0';
+                break;
+            case 2:
+                printf("Nuevos nombres: ");
+                fgets(lista[pos].nombres, sizeof(lista[pos].nombres), stdin);
+                lista[pos].nombres[strcspn(lista[pos].nombres, "\n")] = '\0';
+                break;
+            case 3:
+                pedirCorreo(lista[pos].correo);
+                break;
+            case 4:
+                lista[pos].notaP1 = ingresarNota("Nueva Nota P1: ");
+                lista[pos].notaP2 = ingresarNota("Nueva Nota P2: ");
+                lista[pos].notaP3 = ingresarNota("Nueva Nota P3: ");
+                calcularPromedio(&lista[pos]);
+                break;
+            case 0:
+                break;
+            default:
+                printf("[ERROR] Opcion no valida.\n");
+        }
+
+    } while (opcion != 0);
+
+    guardarEstudiantes(lista, total);
+    printf("Estudiante modificado correctamente.\n");
+}
+
+void eliminarEstudiante(void)
+{
+    Estudiante lista[MAX_ESTUDIANTES];
+    int total;
+    int pos;
+    int i;
+    char id[10];
+    char confirmar;
+
+    printf("\n--- ELIMINAR ESTUDIANTE ---\n");
+
+    total = cargarEstudiantes(lista, MAX_ESTUDIANTES);
+
+    if (total == 0)
+    {
+        printf("No hay estudiantes registrados aun.\n");
+        return;
+    }
+
+    pedirID(id);
+    pos = buscarPorID(lista, total, id);
+
+    if (pos == -1)
+    {
+        printf("ERROR: No existe un estudiante con ese ID.\n");
+        return;
+    }
+
+    mostrarEstudiante(&lista[pos]);
+
+    printf("Seguro que desea eliminar este estudiante? (S/N): ");
+    scanf(" %c", &confirmar);
+    limpiarBuffer();
+
+    if (confirmar != 'S' && confirmar != 's')
+    {
+        printf("Eliminacion cancelada.\n");
+        return;
+    }
+
+    for (i = pos; i < total - 1; i++)
+        lista[i] = lista[i + 1];
+
+    total--;
+
+    guardarEstudiantes(lista, total);
+    printf("Estudiante eliminado correctamente.\n");
+}
