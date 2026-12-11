@@ -1,0 +1,8 @@
+L00465606|ANDAGANA|JHONNY|jsandagana@espe.edu.ec|15.00|14.00|16.00|15.00|APROBADO
+L00465984|TEJADA|SEBASTIAN|satejada@espe.edu.ec|15.00|15.00|12.00|14.00|APROBADO
+L00466095|Madrid|Emilia|eamadrid@espe.edu.ec|15.00|19.00|11.00|15.00|APROBADO
+L00465606|Andagana|Jhonny| jsandagana@espe.edu.ec|10.00|15.00|14.00|13.00|NO APROBADO
+L00465984|Tejada|Sebastian|satejada@espe.edu.ec|9.00|13.00|10.00|10.67|NO APROBADO
+L00465606|Andagana|Jhonny|jsandagana@espe.edu.ec|14.00|17.00|10.00|13.67|NO APROBADO
+L00466095|Madrid|Emilia|eamadrid@espe.edu.ec|15.00|16.00|14.00|15.00|APROBADO
+L00465984|Tejada|Sebastian|satejada@espe.edu.ec|10.00|9.00|18.00|12.33|NO APROBADO
