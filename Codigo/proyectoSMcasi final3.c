@@ -66,6 +66,7 @@ void reporteVentasTotales(); //funcion report de ventas totales
 void alertaStockBajo(); //funcion report de stock
 
 int leerEntero();//funcion validacion de datos
+float leerPrecio(); //funcion validacion de precio
 
 void guardarInventario(); //funcion guardar inventario
 void cargarInventario();  //funcion cargar inventario
@@ -85,34 +86,46 @@ void guardarInventario() {
     }
     fprintf(archivo, "%d\n", totalChompas);
     for (int i = 0; i < totalChompas; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n%s\n%.2f\n%d\n",
+        fprintf(archivo,  "%s|%s|%s|%s|%.2f|%d\n",
             inventario[i].codigo, inventario[i].modelo,
             inventario[i].talla, inventario[i].color,
             inventario[i].precio, inventario[i].stock);
     }
     fclose(archivo);
-    printf("\n[OK] Inventario guardado.\n");
+    printf("\nInventario guardado.\n");
 }
 
 
 void cargarInventario() {
     FILE *archivo = fopen(ARCHIVO_INV, "r");
-    if (!archivo) return;
-    if (fscanf(archivo, "%d\n", &totalChompas) != 1) {
-        totalChompas = 0; fclose(archivo); return;
+    int cantidadLeida;
+
+    if (archivo == NULL) return;
+
+    if (fscanf(archivo, "%d", &cantidadLeida) != 1 ||
+        cantidadLeida < 0 || cantidadLeida > MAX_CHOMPAS) {
+        totalChompas = 0;
+        fclose(archivo);
+        return;
     }
+
+    totalChompas = cantidadLeida;
+
     for (int i = 0; i < totalChompas; i++) {
-        fscanf(archivo, "%s\n", inventario[i].codigo);
-        fgets(inventario[i].modelo, 50, archivo);
-        inventario[i].modelo[strcspn(inventario[i].modelo, "\n")] = 0;
-        fscanf(archivo, "%s\n", inventario[i].talla);
-        fscanf(archivo, "%s\n", inventario[i].color);
-        fscanf(archivo, "%f\n", &inventario[i].precio);
-        fscanf(archivo, "%d\n", &inventario[i].stock);
+        if (fscanf(archivo, " %19[^|]|%49[^|]|%9[^|]|%19[^|]|%f|%d",
+            inventario[i].codigo,
+            inventario[i].modelo,
+            inventario[i].talla,
+            inventario[i].color,
+            &inventario[i].precio,
+            &inventario[i].stock) != 6) {
+            totalChompas = i;
+            break;
+        }
     }
+
     fclose(archivo);
 }
-
 
 void guardarClientes() {
     FILE *archivo = fopen(ARCHIVO_CLI, "w");
@@ -122,58 +135,88 @@ void guardarClientes() {
     }
     fprintf(archivo, "%d\n", totalClientes);
     for (int i = 0; i < totalClientes; i++) {
-        fprintf(archivo, "%s\n%s\n%s\n",
+        fprintf(archivo, "%s|%s|%s\n",
             listaClientes[i].cedula, listaClientes[i].nombre, listaClientes[i].telefono);
     }
     fclose(archivo);
-    printf("\n[OK] Clientes guardados.\n");
+    printf("\nClientes guardado.\n");
 }
 
 void cargarClientes() {
     FILE *archivo = fopen(ARCHIVO_CLI, "r");
-    if (!archivo) return;
-    if (fscanf(archivo, "%d\n", &totalClientes) != 1) {
-    totalClientes = 0; fclose(archivo);
-    return;
+    int cantidadLeida;
+
+    if (archivo == NULL) return;
+
+    if (fscanf(archivo, "%d", &cantidadLeida) != 1 ||
+        cantidadLeida < 0 || cantidadLeida > MAX_CLIENTES) {
+        totalClientes = 0;
+        fclose(archivo);
+        return;
     }
+
+    totalClientes = cantidadLeida;
+
     for (int i = 0; i < totalClientes; i++) {
-        fscanf(archivo, "%s\n", listaClientes[i].cedula);
-        fgets(listaClientes[i].nombre, 60, archivo);
-        listaClientes[i].nombre[strcspn(listaClientes[i].nombre, "\n")] = 0;
-        fscanf(archivo, "%s\n", listaClientes[i].telefono);
+        if (fscanf(archivo, " %14[^|]|%59[^|]|%14[^\n]",
+            listaClientes[i].cedula,
+            listaClientes[i].nombre,
+            listaClientes[i].telefono) != 3) {
+            totalClientes = i;
+            break;
+        }
     }
+
     fclose(archivo);
 }
 
 void guardarVentas() {
     FILE *archivo = fopen(ARCHIVO_VEN, "w");
+
     if (archivo == NULL) {
         printf("\n[ERROR] No se pudo crear el archivo de ventas.\n");
         return;
     }
+
     fprintf(archivo, "%d\n", totalVentas);
+
     for (int i = 0; i < totalVentas; i++) {
-        fprintf(archivo, "%s\n", historialVentas[i].codigoChompa);  // %s
-        fprintf(archivo, "%s\n", historialVentas[i].modelo);
-        fprintf(archivo, "%d\n", historialVentas[i].cantidad);
-        fprintf(archivo, "%.2f\n", historialVentas[i].totalPagado);
+        fprintf(archivo, "%s|%s|%d|%.2f\n",
+            historialVentas[i].codigoChompa,
+            historialVentas[i].modelo,
+            historialVentas[i].cantidad,
+            historialVentas[i].totalPagado);
     }
+
     fclose(archivo);
 }
 
 void cargarVentas() {
     FILE *archivo = fopen(ARCHIVO_VEN, "r");
+    int cantidadLeida;
+
     if (archivo == NULL) return;
-    if (fscanf(archivo, "%d\n", &totalVentas) != 1) {
-        totalVentas = 0; fclose(archivo); return;
+
+    if (fscanf(archivo, "%d", &cantidadLeida) != 1 ||
+        cantidadLeida < 0 || cantidadLeida > MAX_VENTAS) {
+        totalVentas = 0;
+        fclose(archivo);
+        return;
     }
+
+    totalVentas = cantidadLeida;
+
     for (int i = 0; i < totalVentas; i++) {
-        fscanf(archivo, "%s\n", historialVentas[i].codigoChompa);  // %s
-        fgets(historialVentas[i].modelo, 50, archivo);
-        historialVentas[i].modelo[strcspn(historialVentas[i].modelo, "\n")] = 0;
-        fscanf(archivo, "%d\n", &historialVentas[i].cantidad);
-        fscanf(archivo, "%f\n", &historialVentas[i].totalPagado);
+        if (fscanf(archivo, " %19[^|]|%49[^|]|%d|%f",
+            historialVentas[i].codigoChompa,
+            historialVentas[i].modelo,
+            &historialVentas[i].cantidad,
+            &historialVentas[i].totalPagado) != 4) {
+            totalVentas = i;
+            break;
+        }
     }
+
     fclose(archivo);
 }
 
@@ -188,6 +231,19 @@ int leerEntero() {
         while (getchar() != '\n');
     }
     return numero;
+}
+
+float leerPrecio() {
+    float precio;
+    char extra;
+
+    while (scanf("%f%c", &precio, &extra) != 2 ||
+           extra != '\n' || !(precio > 0)) {
+        printf("[ERROR] Ingrese un precio mayor a 0: ");
+        while (getchar() != '\n' && !feof(stdin));
+    }
+
+    return precio;
 }
 
 // ---------- FUNCION PARA PAUSAR SIN BORRAR LA PANTALLA ----------
@@ -270,10 +326,14 @@ void registrarChompa() {
     scanf("%s", inventario[totalChompas].color);
 
     printf("Ingrese el precio unitario: ");
-    scanf("%f", &inventario[totalChompas].precio);
+    inventario[totalChompas].precio = leerPrecio();
 
     printf("Ingrese el stock inicial: ");
-    scanf("%d", &inventario[totalChompas].stock);
+    inventario[totalChompas].stock = leerEntero();
+    while (inventario[totalChompas].stock <= 0) {
+        printf("[ERROR] El stock debe ser un numero entero mayor a 0. Intente de nuevo: ");
+        inventario[totalChompas].stock = leerEntero();
+    }
 
     totalChompas++; //Contador de chompas
     guardarInventario();
@@ -381,6 +441,11 @@ void registrarVenta() {
 
     printf("\n--- REGISTRAR NUEVA VENTA ---\n");
 
+    if (totalVentas >= MAX_VENTAS) {
+        printf("[ERROR] El historial de ventas esta lleno.\n");
+        return;
+    }
+
     if (totalChompas == 0) {
         printf("[ERROR] No hay chompas en el inventario. Registre productos primero.\n");
         return;
@@ -407,7 +472,7 @@ void registrarVenta() {
     printf("Stock disponible: %d\n", inventario[encontrada].stock);
 
     printf("\nIngrese la cantidad a vender: "); //Cantidad a vender
-    scanf("%d", &cantidad);
+    cantidad = leerEntero();
 
     if (cantidad <= 0) {    // Validación de datos no vender cantidades negativas o cero
         printf("\n[ERROR] La cantidad debe ser mayor a 0\n");
@@ -429,6 +494,7 @@ void registrarVenta() {
     historialVentas[totalVentas].totalPagado = totalPagar;
     totalVentas++;
     guardarVentas();
+    guardarInventario();
     printf("\n"); //salto de linea
 
 
@@ -552,7 +618,7 @@ void buscarCliente() { //funcion buscar cliente
     for (int i = 0; i < totalClientes; i++) {
         // strcmp compara dos textos. Devuelve 0 si son iguales
         if (strcmp(listaClientes[i].cedula, cedulaBuscar) == 0) {
-            printf("\n¡Cliente encontrado!\n");
+            printf("\nCliente encontrado\n");
             printf("Cedula: %s\n", listaClientes[i].cedula);
             printf("Nombre: %s\n", listaClientes[i].nombre);
             printf("Telefono: %s\n", listaClientes[i].telefono);
@@ -569,7 +635,7 @@ void buscarCliente() { //funcion buscar cliente
 
 //--------------------------------------apartado reporte---------------------------------
 void menuReportes() {
-  system("cls"); //sistema para borrar pantalla
+  system("cls");
   int oprep;
 
     do {
@@ -597,8 +663,8 @@ void menuReportes() {
         }
 
         if(oprep != 3) {
-            pausarPantalla(); // <-- pausa corregida
-            system("cls"); //sistema para borrar pantalla
+            pausarPantalla();
+            system("cls");
         }
     } while(oprep != 3);
 }
@@ -619,7 +685,7 @@ void reporteVentasTotales() {
     printf("----------------------------------------------------------------\n");
 
     for (int i = 0; i < totalVentas; i++) {
-        printf("%-15s %-25s %-10d S/ %-12.2f\n",   // %s en vez de %d
+        printf("%-15s %-25s %-10d S/ %-12.2f\n",
                historialVentas[i].codigoChompa,
                historialVentas[i].modelo,
                historialVentas[i].cantidad,
@@ -652,7 +718,7 @@ void alertaStockBajo() { //funcion de stokc bajo
 
     for (int i = 0; i < totalChompas; i++) {
         if (inventario[i].stock < 5) {
-            printf("%-15s %-25s %-10s %-10d\n",   // %s
+            printf("%-15s %-25s %-10s %-10d\n",
                    inventario[i].codigo,
                    inventario[i].modelo,
                    inventario[i].talla,
@@ -722,16 +788,11 @@ int main() { //funcion principal
         }
 
 
-        if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
-            pausarPantalla(); // <-- pausa corregida
+        if(op != 5) {
+            pausarPantalla();
             system("cls"); //sistema para borrar pantalla
 
         }
-
-    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
-
-    return 0;
-}
 
     } while(op != 5); // El bucle se repite hasta que elijan la opción 5
 
