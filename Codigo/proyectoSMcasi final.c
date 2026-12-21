@@ -74,6 +74,8 @@ void cargarClientes();  //funcion cargar clientes
 void guardarVentas();  //funcion guardar ventas
 void cargarVentas();  //funcion cargar ventas
 
+void pausarPantalla(); //funcion para pausar sin que se borre la pantalla
+
 // ----------apartado de guardado t.x.t ----------
 void guardarInventario() {
     FILE *archivo = fopen(ARCHIVO_INV, "w");
@@ -188,6 +190,15 @@ int leerEntero() {
     return numero;
 }
 
+// ---------- FUNCION PARA PAUSAR SIN BORRAR LA PANTALLA ----------
+void pausarPantalla() {
+    printf("\nPresione Enter para continuar...");
+    // Limpiamos el buffer por si quedaron sobrantes del scanf anterior
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF); // descarta todo hasta el salto de linea
+    getchar(); // ahora si espera al Enter del usuario
+}
+
 //-------------------------------apartado de inventario-------------------------
 void menuInventario() {
     int opinv;
@@ -225,8 +236,7 @@ void menuInventario() {
         }
 
         if(opinv != 4) {
-            printf("\nPresione Enter para continuar...");
-            getchar(); // Espera a que presiones Enter
+            pausarPantalla(); // <-- pausa corregida
             system("cls"); //sistema para borrar pantalla
         }
 
@@ -358,8 +368,7 @@ void menuVentas() {
         }
 
         if(opven != 2) {
-            printf("\nPresione Enter para continuar...");
-            getchar(); // Espera a que presiones Enter
+            pausarPantalla(); // <-- pausa corregida
             system("cls"); //sistema para borrar pantalla
         }
     } while(opven != 2);
@@ -369,7 +378,6 @@ void registrarVenta() {
     char codigoBuscar[20];
     int cantidad;
     int encontrada = -1; // Guardaremos la posición de la chompa
-    system("cls"); //sistema para borrar pantalla
 
     printf("\n--- REGISTRAR NUEVA VENTA ---\n");
 
@@ -384,7 +392,6 @@ void registrarVenta() {
    for (int i = 0; i < totalChompas; i++) {
         if (strcmp(inventario[i].codigo, codigoBuscar) == 0) {   // strcmp
             encontrada = i;
-            break;
         }
     }
 
@@ -474,8 +481,7 @@ void menuClientes() {
         }
 
         if(opcli != 4) {
-            printf("\nPresione Enter para continuar...");
-            getchar();
+            pausarPantalla(); // <-- pausa corregida
             system("cls"); //sistema para borrar pantalla
         }
     } while(opcli != 4);
@@ -591,8 +597,7 @@ void menuReportes() {
         }
 
         if(oprep != 3) {
-            printf("\nPresione Enter para continuar...");
-            getchar(); // Espera a que presiones Enter
+            pausarPantalla(); // <-- pausa corregida
             system("cls"); //sistema para borrar pantalla
         }
     } while(oprep != 3);
@@ -718,11 +723,15 @@ int main() { //funcion principal
 
 
         if(op != 5) {  // Pausa para que el usuario pueda leer el mensaje antes de volver al menú
-            printf("\nPresione Enter para continuar...");
-            getchar(); // Espera a que presiones Enter
+            pausarPantalla(); // <-- pausa corregida
             system("cls"); //sistema para borrar pantalla
 
         }
+
+    } while(op != 5); // El bucle se repite hasta que elijan la opción 5
+
+    return 0;
+}
 
     } while(op != 5); // El bucle se repite hasta que elijan la opción 5
 
